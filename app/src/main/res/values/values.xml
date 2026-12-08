@@ -14,7 +14,6 @@
     <string name="menu">Menu</string>
     <string name="menu_hint">Menu · apps, settings, theme</string>
     <string name="theme_holo">Theme · Holo Ring</string>
-    <string name="theme_glass">Theme · Liquid Glass</string>
     <string name="ps5_name">PlayStation 5</string>
     <string name="ps5_missing">PS5 not found on any HDMI port</string>
     <string name="ps5_ready">%1$s · Ready to play</string>
@@ -79,60 +78,4 @@
         <item name="android:textSize">10sp</item>
     </style>
 
-    <!-- Liquid Glass -->
-    <style name="GlassCard">
-        <item name="android:layout_height">76dp</item>
-        <item name="android:background">@drawable/glass_card</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-    </style>
-
-    <style name="GlassOrb">
-        <item name="android:layout_width">44dp</item>
-        <item name="android:layout_height">44dp</item>
-    </style>
-
-    <style name="GlassOrbIcon">
-        <item name="android:layout_width">22dp</item>
-        <item name="android:layout_height">22dp</item>
-        <item name="android:layout_gravity">center</item>
-        <item name="android:importantForAccessibility">no</item>
-    </style>
-
-    <style name="GlassText">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginStart">12dp</item>
-        <item name="android:orientation">vertical</item>
-    </style>
-
-    <style name="GlassTitle">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="GlassSub">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">2dp</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:textColor">#B3FFFFFF</item>
-        <item name="android:textSize">11sp</item>
-    </style>
-
-    <style name="GlassChevron">
-        <item name="android:layout_width">16dp</item>
-        <item name="android:layout_height">16dp</item>
-        <item name="android:alpha">0.6</item>
-        <item name="android:importantForAccessibility">no</item>
-        <item name="android:src">@drawable/ic_chevron</item>
-    </style>
 </resources>

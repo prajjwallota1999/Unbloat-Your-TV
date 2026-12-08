@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:clipChildren="false">
 
-    <!-- The active look (HoloUi / GlassUi) inflates into this. -->
+    <!-- The Holo Ring look inflates into this. -->
     <FrameLayout
         android:id="@+id/theme_root"
         android:layout_width="match_parent"

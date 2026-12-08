@@ -59,12 +59,8 @@ class HomeActivity : Activity() {
         menuCard = findViewById(R.id.menu_card)
         menuTitle = findViewById(R.id.menu_title)
 
-        // The installer passes the chosen look on first launch.
-        intent?.getStringExtra("look")?.takeIf { it == LOOK_HOLO || it == LOOK_GLASS }?.let {
-            prefs.edit().putString("look", it).apply()
-        }
-        ui = if (look == LOOK_GLASS) GlassUi(this, themeRoot) else HoloUi(this, themeRoot)
-        // Both looks paint an opaque full-screen background; skip the window's fill (saves a 1080p pass per frame).
+        // Holo Ring theme only.
+        ui = HoloUi(this, themeRoot)
         window.setBackgroundDrawable(null)
         registerReceiver(packageReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -97,17 +93,24 @@ class HomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.getStringExtra("look")?.takeIf { it != look && (it == LOOK_HOLO || it == LOOK_GLASS) }?.let {
-            prefs.edit().putString("look", it).apply()
-            return recreate()
-        }
         if (menuLayer.visibility == View.VISIBLE) closeMenu()
         if (appsPanel.visibility == View.VISIBLE) hideApps()
         ui.focusHome()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) ui.poke()
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            ui.poke()
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_ASSIST,
+                KeyEvent.KEYCODE_VOICE_ASSIST,
+                KeyEvent.KEYCODE_SEARCH,
+                217, 582 -> {
+                    onSearchRequested()
+                    return true
+                }
+            }
+        }
         return super.dispatchKeyEvent(event)
     }
 
@@ -151,10 +154,6 @@ class HomeActivity : Activity() {
             Action(R.drawable.ic_grid, getString(R.string.all_apps)) { showApps(pick = false) },
             Action(R.drawable.ic_settings, getString(R.string.settings)) {
                 Tiles.start(this, Intent(Settings.ACTION_SETTINGS))
-            },
-            Action(R.drawable.ic_palette, getString(if (look == LOOK_GLASS) R.string.theme_holo else R.string.theme_glass)) {
-                prefs.edit().putString("look", if (look == LOOK_GLASS) LOOK_HOLO else LOOK_GLASS).apply()
-                recreate()
             },
         ))
     }
@@ -291,7 +290,6 @@ class HomeActivity : Activity() {
     companion object {
         const val ADD = "add"
         const val LOOK_HOLO = "holo"
-        const val LOOK_GLASS = "glass"
         private const val GAP = 22
     }
 }
