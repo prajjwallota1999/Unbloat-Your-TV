@@ -244,6 +244,20 @@
             android:contentDescription="@null"
             android:scaleType="fitCenter"
             android:src="@drawable/about_blank" />
+
+        <!-- End-credits text: rises from the bottom of the white disc and
+             settles centred in the middle. Clipped to the disc so lines only
+             appear inside the circle; animated in HoloUi on open. -->
+        <dev.sks.tvlauncher.CircleText
+            android:id="@+id/holo_about_credits"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:letterSpacing="0.04"
+            android:lineSpacingMultiplier="1.25"
+            android:text="FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED USING MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE\nAGENTS.... HELPER - CHAT GPT....\nTHANKS"
+            android:textColor="#083A6A"
+            android:textSize="19sp" />
     </FrameLayout>
 
     <TextView

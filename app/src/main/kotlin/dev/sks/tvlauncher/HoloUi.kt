@@ -36,6 +36,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private val kapilOverlay: FrameLayout = root.findViewById(R.id.holo_kapil_overlay)
     private val aboutBox: FrameLayout = root.findViewById(R.id.holo_about_box)
     private val aboutOverlay: FrameLayout = root.findViewById(R.id.holo_about_overlay)
+    private val aboutCredits: CircleText = root.findViewById(R.id.holo_about_credits)
     private val title: TextView = root.findViewById(R.id.holo_title)
     private val hint: TextView = root.findViewById(R.id.holo_hint)
     private val warp: TextView = root.findViewById(R.id.holo_warp)
@@ -192,11 +193,24 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         aboutOverlay.animate().alpha(1f).setDuration(180).start()
         aboutOverlay.requestFocus()
         themeRootDim(0.35f, aboutOverlay)
+        rollCredits()
+    }
+
+    // End-credits roll: start below the disc (hidden by its circular clip)
+    // and rise until the text block is centred in the middle of the circle.
+    // translationY is in px and the clip is in untranslated view coordinates,
+    // so the block enters from the bottom edge of the white disc.
+    private fun rollCredits() {
+        aboutCredits.animate().cancel()
+        aboutCredits.translationY = aboutCredits.height * 0.45f
+        aboutCredits.animate().translationY(0f).setDuration(4500).start()
     }
 
     private fun closeAbout() {
         if (aboutOverlay.visibility != View.VISIBLE) return
         aboutOverlay.visibility = View.GONE
+        aboutCredits.animate().cancel()
+        aboutCredits.translationY = 0f
         aboutBox.requestFocus()
         arrange(false)
         stars.poke()
