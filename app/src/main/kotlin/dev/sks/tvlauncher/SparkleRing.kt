@@ -20,10 +20,9 @@ import kotlin.math.sin
  * rotating the whole view.
  *
  * Rotation is a property animation on a hardware layer, so the compositor moves
- * it every vsync without the app redrawing — smooth at 60fps. While it rotates,
- * the window still recomposites per frame, so after [IDLE_MS] with no input the
- * rotation pauses (static comet stays visible) and the idle frame budget
- * recovers; the next key press ([poke]) resumes it in phase.
+ * it every vsync without the app redrawing — smooth at 60fps. It rotates
+ * continuously whenever the window is visible (no idle pause: the ring must
+ * never freeze while the home screen is on screen).
  *
  * Phase is synced to the picker's 2800ms lap via uptimeMillis, so the two
  * screens' comets stay in step even after pauses.
@@ -45,8 +44,6 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private var shader: SweepGradient? = null
 
     private var animator: ObjectAnimator? = null
-    private var idleUntil = 0L
-    private var idleRunnable: Runnable? = null
 
     init {
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -105,14 +102,11 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        idleUntil = SystemClock.uptimeMillis() + IDLE_MS
         start()
-        scheduleIdleStop()
     }
 
     override fun onDetachedFromWindow() {
         stop()
-        cancelIdleStop()
         super.onDetachedFromWindow()
     }
 
@@ -121,29 +115,10 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         if (visibility == VISIBLE) start() else stop()
     }
 
-    /** Feed user activity: extends the idle window and resumes rotation if it had paused. */
+    /** Feed user activity; the ring already runs continuously, so this only
+     *  (re)starts it if it was somehow paused. */
     fun poke() {
-        idleUntil = SystemClock.uptimeMillis() + IDLE_MS
-        start()
-        scheduleIdleStop()
-    }
-
-    private fun scheduleIdleStop() {
-        cancelIdleStop()
-        val r = Runnable {
-            if (SystemClock.uptimeMillis() >= idleUntil) {
-                stop()
-            } else {
-                scheduleIdleStop()
-            }
-        }
-        idleRunnable = r
-        postDelayed(r, IDLE_MS)
-    }
-
-    private fun cancelIdleStop() {
-        idleRunnable?.let { removeCallbacks(it) }
-        idleRunnable = null
+        if (animator == null) start()
     }
 
     private fun start() {
@@ -170,7 +145,5 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         const val CYCLE_MS = 2800L
         /** Tail dots in the picker (drives the tail's angular length). */
         const val TAIL_DOTS = 22
-        /** Matches Starfield's idle sleep: after this with no input, rotation pauses. */
-        const val IDLE_MS = 12_000L
     }
 }
