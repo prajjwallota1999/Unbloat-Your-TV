@@ -50,8 +50,9 @@
     </FrameLayout>
 
     <!-- Right corner mirrors the left logo block: the big date split in two
-         lines (day over d Month), centred, then a duplicate logo+sparkle ring
-         inside the top-right bracket. All three share the logo's centre line. -->
+         lines (day over d Month), centred, then the ABOUT badge (same white
+         disc/ring styling, its own artwork) with its sparkle ring turning
+         counter-clockwise, synced to the left. All share the logo centre line. -->
     <TextClock
         android:id="@+id/holo_date_corner_day"
         style="@style/HoloMono"
@@ -91,7 +92,7 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             android:scaleType="fitCenter"
-            android:src="@drawable/kapil_logo" />
+            android:src="@drawable/about_logo" />
 
         <dev.sks.tvlauncher.SparkleRing
             android:importantForAccessibility="no"
