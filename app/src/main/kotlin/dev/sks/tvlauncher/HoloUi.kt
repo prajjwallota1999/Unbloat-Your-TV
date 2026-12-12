@@ -8,6 +8,7 @@ import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.animation.AccelerateInterpolator
 import android.widget.FrameLayout
@@ -145,7 +146,10 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         kapilOverlay.alpha = 0f
         kapilOverlay.animate().alpha(1f).setDuration(180).start()
         kapilOverlay.requestFocus()
-        stars.pause()
+        themeRootDim(0.35f)
+        // Shady backdrop: freeze the sparkle pulse and dim every home layer
+        // behind the overlay so only the big round artwork stays in focus.
+        // The overlay (sibling here) is excluded; closeKapil() restores 1f.
     }
 
     private fun closeKapil() {
@@ -154,6 +158,27 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         logoBox.requestFocus()
         arrange(false)
         stars.poke()
+        themeRootDim(1f)
+    }
+
+    private fun themeRootDim(alpha: Float) {
+        // root is the merge FrameLayout passed in; its children are the home
+        // layers plus this overlay and the warp/flash. Dim siblings only.
+        val parent = kapilOverlay.parent as? ViewGroup ?: return
+        for (i in 0 until parent.childCount) {
+            val v = parent.getChildAt(i)
+            if (v === kapilOverlay) continue
+            if (v.id == R.id.holo_warp || v.id == R.id.holo_flash) continue
+            if (v.id == R.id.holo_stars) { stars.pause(); continue }
+            v.animate().alpha(alpha).setDuration(220).start()
+        }
+        if (alpha == 1f) {
+            for (i in 0 until parent.childCount) {
+                val v = parent.getChildAt(i)
+                if (v !== kapilOverlay && v.id != R.id.holo_warp && v.id != R.id.holo_flash && v.id != R.id.holo_stars) v.alpha = 1f
+            }
+            stars.poke()
+        }
     }
 
     private fun move(delta: Int) {

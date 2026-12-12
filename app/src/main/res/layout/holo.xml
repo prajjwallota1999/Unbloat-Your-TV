@@ -207,7 +207,7 @@
         android:id="@+id/holo_kapil_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/transparent"
+        android:background="#B003040B"
         android:clickable="true"
         android:focusable="true"
         android:focusableInTouchMode="false"
