@@ -1,0 +1,11 @@
+<!-- Focus ring for the clickable left logo: a round outline that only appears
+     while the logo box has D-pad focus, so it reads as a button spot. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <stroke android:width="2dp" android:color="@color/text" />
+            <padding android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

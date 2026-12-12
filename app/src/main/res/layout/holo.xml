@@ -107,11 +107,16 @@
          on top of it (same 74dp box, no padding) that the compositor rotates,
          so it moves smoothly at 60fps without the app redrawing. -->
     <FrameLayout
+        android:id="@+id/holo_logo_box"
         android:layout_width="74dp"
         android:layout_height="74dp"
         android:layout_gravity="start|top"
         android:layout_marginStart="21dp"
-        android:layout_marginTop="21dp">
+        android:layout_marginTop="21dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:foreground="@drawable/logo_focus_ring">
 
         <ImageView
             android:id="@+id/holo_brand"
@@ -194,6 +199,27 @@
 
         <TextView android:id="@+id/holo_chip_more" style="@style/HoloChip" android:text="@string/holo_menu" />
     </LinearLayout>
+
+    <!-- Full Kapil Medicose artwork, shown when the left logo is opened with OK.
+         Focusable so D-pad BACK/OK/CENTER closes it; it has no focus ring of its
+         own, so it never looks like a button while it is open. -->
+    <FrameLayout
+        android:id="@+id/holo_kapil_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/kapil_full" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/holo_warp"

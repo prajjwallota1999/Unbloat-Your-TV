@@ -31,6 +31,8 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private val cardGlow = Glow(cardGlowView, 0.5f, 0.5f, a.dp(200).toFloat(), 0x8C)
     private val floor = Glow(root.findViewById(R.id.holo_floor), 0.5f, 0.5f, a.dp(320).toFloat(), 0x80)
     private val ring: FrameLayout = root.findViewById(R.id.holo_ring)
+    private val logoBox: FrameLayout = root.findViewById(R.id.holo_logo_box)
+    private val kapilOverlay: FrameLayout = root.findViewById(R.id.holo_kapil_overlay)
     private val title: TextView = root.findViewById(R.id.holo_title)
     private val hint: TextView = root.findViewById(R.id.holo_hint)
     private val warp: TextView = root.findViewById(R.id.holo_warp)
@@ -64,6 +66,27 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
             if (focused) tiles.getOrNull(idx)?.let(::titleFor)
         }
         ring.nextFocusDownId = R.id.holo_chip_ps5
+        ring.nextFocusUpId = R.id.holo_logo_box
+
+        // Left KAPIL logo: reachable with D-pad Up from the ring; OK opens the
+        // full artwork overlay. The sparkle ring inside is untouched (not
+        // focusable/clickable), so its padding and motion are unchanged.
+        logoBox.nextFocusDownId = R.id.holo_ring
+        logoBox.nextFocusRightId = R.id.holo_ring
+        logoBox.nextFocusUpId = R.id.holo_logo_box
+        logoBox.nextFocusLeftId = R.id.holo_logo_box
+        logoBox.setOnClickListener { showKapil() }
+        kapilOverlay.nextFocusUpId = R.id.holo_kapil_overlay
+        kapilOverlay.nextFocusDownId = R.id.holo_kapil_overlay
+        kapilOverlay.nextFocusLeftId = R.id.holo_kapil_overlay
+        kapilOverlay.nextFocusRightId = R.id.holo_kapil_overlay
+        kapilOverlay.setOnClickListener { closeKapil() }
+        kapilOverlay.setOnKeyListener { _, code, e ->
+            if (code == KeyEvent.KEYCODE_BACK) {
+                if (e.action == KeyEvent.ACTION_DOWN) closeKapil()
+                true
+            } else false
+        }
 
         chip(chipPs5, R.drawable.ic_gamepad, PS_BLUE, "PLAYSTATION 5", { "${a.ps5?.port ?: ""} · OK TO SWITCH" }) {
             stars.warp()
@@ -88,6 +111,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     }
 
     override fun focusHome() {
+        kapilOverlay.visibility = View.GONE
         idx = 0
         ring.requestFocus()
         arrange(true)
@@ -114,6 +138,23 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     }
 
     override fun poke() { stars.poke(); brand.poke() }
+
+    private fun showKapil() {
+        if (kapilOverlay.visibility == View.VISIBLE) return
+        kapilOverlay.visibility = View.VISIBLE
+        kapilOverlay.alpha = 0f
+        kapilOverlay.animate().alpha(1f).setDuration(180).start()
+        kapilOverlay.requestFocus()
+        stars.pause()
+    }
+
+    private fun closeKapil() {
+        if (kapilOverlay.visibility != View.VISIBLE) return
+        kapilOverlay.visibility = View.GONE
+        logoBox.requestFocus()
+        arrange(false)
+        stars.poke()
+    }
 
     private fun move(delta: Int) {
         val next = (idx + delta).coerceIn(0, tiles.lastIndex)
