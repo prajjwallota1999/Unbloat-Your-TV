@@ -56,8 +56,6 @@ class CircleText @JvmOverloads constructor(
     /** Y of the disc's bottom edge in view coordinates. */
     fun discBottom(): Float = clipBounds.bottom
 
-    /** White-disc radius in view px (0 until laid out). */
-    fun discRadius(): Float = clipBounds.width() / 2f
 
     override fun onDraw(canvas: Canvas) {
         // Draw the layout ourselves inside the fixed disc clip: TextView's

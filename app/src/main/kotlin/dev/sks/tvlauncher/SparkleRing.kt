@@ -122,8 +122,6 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         c.drawCircle(cx, cy - r, radius, dot)
     }
 
-    /** Mirror helper for the reversed drawing: flips x around the centre. */
-    private fun mirrorX(x: Float, cx: Float): Float = 2f * cx - x
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)

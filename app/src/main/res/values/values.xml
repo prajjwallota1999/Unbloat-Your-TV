@@ -12,19 +12,19 @@
     <string name="move_right">Move right</string>
     <string name="settings">Settings</string>
     <string name="menu">Menu</string>
-    <string name="menu_hint">Menu · apps, settings, theme</string>
-    <string name="theme_holo">Theme · Holo Ring</string>
+    <string name="menu_hint">Menu &#183; apps, settings, theme</string>
+    <string name="theme_holo">Theme &#183; Holo Ring</string>
     <string name="ps5_name">PlayStation 5</string>
     <string name="ps5_missing">PS5 not found on any HDMI port</string>
-    <string name="ps5_ready">%1$s · Ready to play</string>
-    <string name="hint_app">OK to open  ·  hold OK for options</string>
-    <string name="hint_input">%1$s  ·  OK to switch</string>
+    <string name="ps5_ready">%1$s &#183; Ready to play</string>
+    <string name="hint_app">OK to open  &#183;  hold OK for options</string>
+    <string name="hint_input">%1$s  &#183;  OK to switch</string>
     <string name="morning">Good morning</string>
     <string name="afternoon">Good afternoon</string>
     <string name="evening">Good evening</string>
     <string name="night">Good night</string>
 
-    <string name="sys_online">LITE//HOME · SYS ONLINE</string>
+    <string name="sys_online">LITE//HOME &#183; SYS ONLINE</string>
     <string name="holo_menu">MENU</string>
     <string name="holo_launch">Press OK to launch</string>
     <string name="holo_engaging">Engaging  %1$s</string>
@@ -53,7 +53,7 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <!-- Holo Ring -->
+    
     <style name="HoloMono">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -78,4 +78,6 @@
         <item name="android:textSize">10sp</item>
     </style>
 
+<string name="link_app_later">Link app later</string>
+    <string name="screensaver">Screensaver Picker</string>
 </resources>

@@ -155,6 +155,9 @@ class HomeActivity : Activity() {
             Action(R.drawable.ic_settings, getString(R.string.settings)) {
                 Tiles.start(this, Intent(Settings.ACTION_SETTINGS))
             },
+            Action(R.drawable.ic_screensaver, getString(R.string.screensaver)) {
+                Tiles.start(this, Intent().setClassName("com.eddy.dream", "com.eddy.dream.SettingsActivity"))
+            }
         ))
     }
 
