@@ -26,12 +26,13 @@
         android:layout_marginEnd="56dp">
 
         <!-- SYS / ONLINE stacked in two lines right of the logo, centred on
-             each other; the block itself rides the date's line. -->
+             each other and on the logo's centre line (layout offset below). -->
         <TextView
             android:id="@+id/holo_sys"
             style="@style/HoloMono"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="45dp"
+            android:layout_marginTop="11dp"
             android:gravity="center_horizontal"
             android:lineSpacingMultiplier="1.1"
             android:text="SYS\nONLINE" />
