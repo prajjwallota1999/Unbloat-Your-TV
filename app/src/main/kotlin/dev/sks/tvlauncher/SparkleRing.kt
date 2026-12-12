@@ -4,7 +4,7 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.SweepGradient
+import android.graphics.RectF
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
@@ -12,6 +12,7 @@ import android.view.animation.LinearInterpolator
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -47,10 +48,12 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
 
     private val tail = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = stroke * 1.1f
+        color = 0xFFFFFFFF.toInt()
+        strokeWidth = stroke * 1.35f
         strokeCap = Paint.Cap.ROUND
     }
-    private var shader: SweepGradient? = null
+    // Tail length as a fraction of the full circle, set in onSizeChanged.
+    private var tailFrac: Float = 0.18f
 
     private var animator: ObjectAnimator? = null
 
@@ -76,13 +79,11 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         val cy = height / 2f
 
         // Static comet with its head at the top (0 degrees); the view's rotation
-        // carries it around. Tail trails behind the head: counter-clockwise
-        // normally, mirrored clockwise when reverseMotion turns it the other way.
-        shader?.let {
-            tail.shader = it
-            tail.alpha = 255
-            c.drawCircle(cx, cy, r, tail)
-        }
+        // carries it around. The tail arc starts exactly at the head dot and
+        // sweeps backwards along the same rim radius: counter-clockwise for
+        // the forward (clockwise-travelling) ring, clockwise for the reversed
+        // (counter-clockwise-travelling) ring, so it always trails the head.
+        drawTail(c, cx, cy, r)
 
         dot.alpha = 70
         plot(c, cx, cy, r, stroke * 4.2f)
@@ -92,7 +93,31 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         plot(c, cx, cy, r, stroke * 1.35f)
     }
 
-    /** Head dot at the top of the rim (mirrored to the top when reversed is still the top; direction comes from rotation). */
+    /**
+     * The tapering tail: short rim arc segments starting at the head (top of
+     * the rim) and sweeping backwards, alpha fading with distance, so the
+     * bright end lands exactly on the head dot and the fade trails behind
+     * the direction of travel on both rings.
+     */
+    private fun drawTail(c: Canvas, cx: Float, cy: Float, r: Float) {
+        val segments = 28
+        val step = tailFrac * 360f / segments
+        val rect = RectF(cx - r, cy - r, cx + r, cy + r)
+        // Canvas angles run clockwise from 3 o'clock; the head sits at -90
+        // (top). Forward travel is clockwise, so behind is decreasing angle;
+        // reversed travel is counter-clockwise, so behind is increasing.
+        for (i in 0 until segments) {
+            val t = (i + 0.5f) / segments
+            // Gentle falloff so the tail reads as one continuous comet
+            // attached to the head, fading out over its full length.
+            tail.alpha = ((1f - t).pow(1.3f) * 255f).toInt()
+            if (tail.alpha <= 0) continue
+            val start = if (reverseMotion) -90f + i * step else -90f - (i + 1) * step
+            c.drawArc(rect, start, step, false, tail)
+        }
+    }
+
+    /** Head dot at the top of the rim. */
     private fun plot(c: Canvas, cx: Float, cy: Float, r: Float, radius: Float) {
         c.drawCircle(cx, cy - r, radius, dot)
     }
@@ -103,22 +128,9 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         val circumference = (2.0 * Math.PI * rimRadius()).toFloat()
-        val frac = (TAIL_DOTS * max(stroke * 0.75f, circumference * 0.0045f) / circumference)
-        // Gradient starts at 3 o'clock and runs clockwise; rotate it so the opaque
-        // end lands at the top (the head) with the fade trailing behind it.
-        shader = SweepGradient(
-            w / 2f, h / 2f,
-            intArrayOf(0x00FFFFFF, 0xFFFFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x22FFFFFF, 0x00FFFFFF, 0x00FFFFFF),
-            floatArrayOf(0f, 0.001f, frac * 0.2f, frac * 0.55f, frac, 1f)
-        )
-        // SweepGradient has no rotation in its constructor; apply it lazily in onDraw
-        // is not possible on a cached layer, so bake the offset into the matrix once.
-        // Reversed rings mirror the gradient so the tail trails clockwise.
-        val rot = if (reverseMotion) 90f else -90f
-        val m = android.graphics.Matrix()
-        if (reverseMotion) m.postScale(-1f, 1f, w / 2f, h / 2f)
-        m.postRotate(rot, w / 2f, h / 2f)
-        shader?.setLocalMatrix(m)
+        tailFrac = (TAIL_DOTS * max(stroke * 0.75f, circumference * 0.0045f) / circumference)
+        // Segment joins must be flush (no round caps doubling the alpha).
+        tail.strokeCap = Paint.Cap.BUTT
     }
 
     override fun onAttachedToWindow() {
