@@ -54,20 +54,32 @@
     </FrameLayout>
 
     <!-- Brand mark replacing the LITE//HOME text, cropped to its blue ring and
-         sitting inside the corner bracket with padding on both sides. The 7dp
-         padding is transparent headroom for the sparkle glow, so the visible
-         mark stays 60dp and still starts at 28dp. -->
-    <dev.sks.tvlauncher.BrandMark
-        android:id="@+id/holo_brand"
+         sitting inside the corner bracket with padding on both sides. The logo
+         is a plain centred ImageView; the sparkle comet is a separate ring view
+         on top of it (same 74dp box, no padding) that the compositor rotates,
+         so it moves smoothly at 60fps without the app redrawing. -->
+    <FrameLayout
         android:layout_width="74dp"
         android:layout_height="74dp"
         android:layout_gravity="start|top"
         android:layout_marginStart="21dp"
-        android:layout_marginTop="21dp"
-        android:contentDescription="@null"
-        android:padding="7dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/kapil_logo" />
+        android:layout_marginTop="21dp">
+
+        <ImageView
+            android:id="@+id/holo_brand"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/kapil_logo" />
+
+        <dev.sks.tvlauncher.SparkleRing
+            android:id="@+id/holo_sparkle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <ImageView
         android:id="@+id/holo_floor"
