@@ -151,14 +151,11 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
             repeatMode = ObjectAnimator.RESTART
             interpolator = LinearInterpolator()
         }
-        // Join the picker's lap where the wall clock says it is. For a reversed
-        // ring start at the mirrored phase so both heads begin at the top and
-        // then travel in opposite directions (ends are equivalent mod 360).
-        a.currentPlayTime = if (reverseMotion) {
-            (CYCLE_MS - (SystemClock.uptimeMillis() % CYCLE_MS)) % CYCLE_MS
-        } else {
-            SystemClock.uptimeMillis() % CYCLE_MS
-        }
+        // Join the picker's lap where the wall clock says it is. A reversed ring
+        // uses the SAME play time: its 360->0 values then make its angle the
+        // exact mirror (-theta) of a forward ring's, so both heads stay in sync
+        // (symmetric about the vertical) while travelling in opposite ways.
+        a.currentPlayTime = SystemClock.uptimeMillis() % CYCLE_MS
         a.start()
         animator = a
     }
