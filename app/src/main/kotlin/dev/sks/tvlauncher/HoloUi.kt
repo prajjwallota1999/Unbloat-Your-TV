@@ -432,7 +432,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     }
 
     private fun highlightedCredits(): CharSequence {
-        val full = "FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED USING MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE\nAGENTS.... HELPER - CHAT GPT....\nTHANKS"
+        val full = "FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED FROM MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE AI\nAGENTS....\n\nHELPER - CHAT GPT\n\nTHANKS"
         val sb = SpannableStringBuilder(full)
         val start = full.indexOf("MY CHIPPLI")
         if (start >= 0) {

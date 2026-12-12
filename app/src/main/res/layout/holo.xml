@@ -254,10 +254,10 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:letterSpacing="0.02"
-            android:lineSpacingMultiplier="1.15"
-            android:text="FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED USING MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE\nAGENTS.... HELPER - CHAT GPT....\nTHANKS"
+            android:lineSpacingMultiplier="1.0"
+            android:text="FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED FROM MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE AI\nAGENTS....\n\nHELPER - CHAT GPT\n\nTHANKS"
             android:textColor="#0A84FF"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
     </FrameLayout>
 
     <TextView
