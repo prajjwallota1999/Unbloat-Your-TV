@@ -56,6 +56,9 @@ object Fonts {
     }
 
     fun mono(ctx: Context): Typeface = cache.getOrPut("mono") { Typeface.createFromAsset(ctx.assets, "fonts/ShareTechMono.ttf") }
+
+    // Same bold sans the ABOUT badge lettering was drawn with.
+    fun badge(ctx: Context): Typeface = cache.getOrPut("badge") { Typeface.createFromAsset(ctx.assets, "fonts/DejaVuSans-Bold.ttf") }
 }
 
 /** Crossfading radial glow on an ImageView; one cached drawable per colour. */

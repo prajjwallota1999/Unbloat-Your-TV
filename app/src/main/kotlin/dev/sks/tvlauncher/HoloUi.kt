@@ -3,6 +3,9 @@ package dev.sks.tvlauncher
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
@@ -47,6 +50,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private var cards = listOf<Card>()
     private var idx = 0
     private var launching = false
+    private var creditsAnimator: android.animation.ValueAnimator? = null
 
     init {
         listOf(R.id.holo_sys, R.id.holo_date_corner_day, R.id.holo_date_corner_date, R.id.holo_hint).forEach { root.findViewById<TextView>(it).typeface = mono }
@@ -56,12 +60,12 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         }
         title.typeface = Fonts.orbitron(a, 800)
         warp.typeface = Fonts.orbitron(a, 600)
-        // ABOUT credits: Orbitron like the clock/title, in the launcher's
-        // cyan-blue with a soft blue shadow so it reads as part of the HUD
-        // even on the white disc.
-        aboutCredits.typeface = Fonts.orbitron(a, 600)
-        aboutCredits.setTextColor(PS_BLUE)
-        aboutCredits.setShadowLayer(a.dp(8).toFloat(), 0f, 0f, 0x4D78DCFF)
+        // ABOUT credits: same bold sans as the ABOUT badge lettering
+        // (DejaVuSans-Bold), badge navy, with "MY CHIPPLI" highlighted in
+        // the badge cyan. No glow shadow: the badge text is flat navy.
+        aboutCredits.typeface = Fonts.badge(a)
+        aboutCredits.setTextColor(0xFF083A6A.toInt())
+        aboutCredits.setShadowLayer(0f, 0f, 0f, 0)
 
         ring.setOnClickListener { tiles.getOrNull(idx)?.let(::launch) }
         val hold = holdOk { if (idx < a.favs.size) a.favouriteMenu(cards[idx].view, idx, ring) }
@@ -202,21 +206,33 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         rollCredits()
     }
 
-    // End-credits roll: start below the disc (hidden by its circular clip)
-    // and rise until the text block is centred in the middle of the circle.
-    // translationY is in px and the clip is in untranslated view coordinates,
-    // so the block enters from the bottom edge of the white disc.
+    // End-credits roll inside the fixed disc clip: lines start just inside
+    // the bottom of the white circle and rise until the block is centred
+    // in the middle of the circle. scrollOffset is applied inside
+    // CircleText after clipping, so the circle itself never moves and the
+    // text never appears below the disc / at the bottom of the display.
     private fun rollCredits() {
-        aboutCredits.animate().cancel()
-        aboutCredits.translationY = aboutCredits.height * 0.45f
-        aboutCredits.animate().translationY(0f).setDuration(4500).start()
+        creditsAnimator?.cancel()
+        if (aboutCredits.width == 0) {
+            aboutCredits.post { rollCredits() }
+            return
+        }
+        val centreY = aboutCredits.height / 2f
+        val startOffset = aboutCredits.discBottom() - centreY
+        aboutCredits.scrollOffset = startOffset
+        creditsAnimator = android.animation.ValueAnimator.ofFloat(startOffset, 0f).apply {
+            duration = 4500
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { if (aboutOverlay.visibility == View.VISIBLE) aboutCredits.scrollOffset = it.animatedValue as Float }
+            start()
+        }
     }
 
     private fun closeAbout() {
         if (aboutOverlay.visibility != View.VISIBLE) return
         aboutOverlay.visibility = View.GONE
-        aboutCredits.animate().cancel()
-        aboutCredits.translationY = 0f
+        creditsAnimator?.cancel()
+        aboutCredits.scrollOffset = 0f
         aboutBox.requestFocus()
         arrange(false)
         stars.poke()
@@ -406,5 +422,22 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         const val STEP = 28f
         val CYAN = 0xFF7FE3FF.toInt()
         val PS_BLUE = 0xFF0A84FF.toInt()
+        // Badge cyan sampled from the ABOUT "i" / kapil art; used to highlight
+        // "MY CHIPPLI" in the credits. (18,178,196)
+        val BADGE_CYAN = 0xFF12B2C4.toInt()
+    }
+
+    init {
+        aboutCredits.text = highlightedCredits()
+    }
+
+    private fun highlightedCredits(): CharSequence {
+        val full = "FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED USING MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE\nAGENTS.... HELPER - CHAT GPT....\nTHANKS"
+        val sb = SpannableStringBuilder(full)
+        val start = full.indexOf("MY CHIPPLI")
+        if (start >= 0) {
+            sb.setSpan(ForegroundColorSpan(BADGE_CYAN), start, start + "MY CHIPPLI".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return sb
     }
 }

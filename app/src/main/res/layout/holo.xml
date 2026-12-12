@@ -245,9 +245,9 @@
             android:scaleType="fitCenter"
             android:src="@drawable/about_blank" />
 
-        <!-- End-credits text: rises from the bottom of the white disc and
-             settles centred in the middle. Clipped to the disc so lines only
-             appear inside the circle; animated in HoloUi on open. -->
+        <!-- End-credits text: scrolls up inside the fixed disc clip (CircleText),
+             starting just inside the bottom of the white circle and settling
+             centred. Text/typeface set in HoloUi (badge font + highlight). -->
         <dev.sks.tvlauncher.CircleText
             android:id="@+id/holo_about_credits"
             android:layout_width="match_parent"
