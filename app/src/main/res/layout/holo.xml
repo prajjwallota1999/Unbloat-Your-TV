@@ -80,11 +80,16 @@
         android:textAllCaps="true" />
 
     <FrameLayout
+        android:id="@+id/holo_about_box"
         android:layout_width="74dp"
         android:layout_height="74dp"
         android:layout_gravity="top|end"
         android:layout_marginTop="21dp"
-        android:layout_marginEnd="21dp">
+        android:layout_marginEnd="21dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:foreground="@drawable/logo_focus_ring">
 
         <ImageView
             android:layout_width="60dp"
@@ -219,6 +224,26 @@
             android:contentDescription="@null"
             android:scaleType="fitCenter"
             android:src="@drawable/kapil_full" />
+    </FrameLayout>
+
+    <!-- Blank ABOUT page: a big empty white disc with the badge's blue rings,
+         same scrim/focus handling as the Kapil overlay. -->
+    <FrameLayout
+        android:id="@+id/holo_about_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B003040B"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/about_blank" />
     </FrameLayout>
 
     <TextView

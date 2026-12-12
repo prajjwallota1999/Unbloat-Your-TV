@@ -34,6 +34,8 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private val ring: FrameLayout = root.findViewById(R.id.holo_ring)
     private val logoBox: FrameLayout = root.findViewById(R.id.holo_logo_box)
     private val kapilOverlay: FrameLayout = root.findViewById(R.id.holo_kapil_overlay)
+    private val aboutBox: FrameLayout = root.findViewById(R.id.holo_about_box)
+    private val aboutOverlay: FrameLayout = root.findViewById(R.id.holo_about_overlay)
     private val title: TextView = root.findViewById(R.id.holo_title)
     private val hint: TextView = root.findViewById(R.id.holo_hint)
     private val warp: TextView = root.findViewById(R.id.holo_warp)
@@ -73,7 +75,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         // full artwork overlay. The sparkle ring inside is untouched (not
         // focusable/clickable), so its padding and motion are unchanged.
         logoBox.nextFocusDownId = R.id.holo_ring
-        logoBox.nextFocusRightId = R.id.holo_ring
+        logoBox.nextFocusRightId = R.id.holo_about_box
         logoBox.nextFocusUpId = R.id.holo_logo_box
         logoBox.nextFocusLeftId = R.id.holo_logo_box
         logoBox.setOnClickListener { showKapil() }
@@ -85,6 +87,25 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         kapilOverlay.setOnKeyListener { _, code, e ->
             if (code == KeyEvent.KEYCODE_BACK) {
                 if (e.action == KeyEvent.ACTION_DOWN) closeKapil()
+                true
+            } else false
+        }
+
+        // ABOUT badge: selectable exactly like the KAPIL logo (same focus
+        // ring drawable); OK opens the blank round page over the shaded home.
+        aboutBox.nextFocusDownId = R.id.holo_ring
+        aboutBox.nextFocusLeftId = R.id.holo_ring
+        aboutBox.nextFocusRightId = R.id.holo_about_box
+        aboutBox.nextFocusUpId = R.id.holo_about_box
+        aboutBox.setOnClickListener { showAbout() }
+        aboutOverlay.nextFocusUpId = R.id.holo_about_overlay
+        aboutOverlay.nextFocusDownId = R.id.holo_about_overlay
+        aboutOverlay.nextFocusLeftId = R.id.holo_about_overlay
+        aboutOverlay.nextFocusRightId = R.id.holo_about_overlay
+        aboutOverlay.setOnClickListener { closeAbout() }
+        aboutOverlay.setOnKeyListener { _, code, e ->
+            if (code == KeyEvent.KEYCODE_BACK) {
+                if (e.action == KeyEvent.ACTION_DOWN) closeAbout()
                 true
             } else false
         }
@@ -113,6 +134,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
 
     override fun focusHome() {
         kapilOverlay.visibility = View.GONE
+        aboutOverlay.visibility = View.GONE
         idx = 0
         ring.requestFocus()
         arrange(true)
@@ -142,11 +164,12 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
 
     private fun showKapil() {
         if (kapilOverlay.visibility == View.VISIBLE) return
+        aboutOverlay.visibility = View.GONE
         kapilOverlay.visibility = View.VISIBLE
         kapilOverlay.alpha = 0f
         kapilOverlay.animate().alpha(1f).setDuration(180).start()
         kapilOverlay.requestFocus()
-        themeRootDim(0.35f)
+        themeRootDim(0.35f, kapilOverlay)
         // Shady backdrop: freeze the sparkle pulse and dim every home layer
         // behind the overlay so only the big round artwork stays in focus.
         // The overlay (sibling here) is excluded; closeKapil() restores 1f.
@@ -158,16 +181,36 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         logoBox.requestFocus()
         arrange(false)
         stars.poke()
-        themeRootDim(1f)
+        themeRootDim(1f, kapilOverlay)
     }
 
-    private fun themeRootDim(alpha: Float) {
+    private fun showAbout() {
+        if (aboutOverlay.visibility == View.VISIBLE) return
+        kapilOverlay.visibility = View.GONE
+        aboutOverlay.visibility = View.VISIBLE
+        aboutOverlay.alpha = 0f
+        aboutOverlay.animate().alpha(1f).setDuration(180).start()
+        aboutOverlay.requestFocus()
+        themeRootDim(0.35f, aboutOverlay)
+    }
+
+    private fun closeAbout() {
+        if (aboutOverlay.visibility != View.VISIBLE) return
+        aboutOverlay.visibility = View.GONE
+        aboutBox.requestFocus()
+        arrange(false)
+        stars.poke()
+        themeRootDim(1f, aboutOverlay)
+    }
+
+    private fun themeRootDim(alpha: Float, active: View) {
         // root is the merge FrameLayout passed in; its children are the home
-        // layers plus this overlay and the warp/flash. Dim siblings only.
-        val parent = kapilOverlay.parent as? ViewGroup ?: return
+        // layers plus both overlays and the warp/flash. Dim siblings of the
+        // active overlay only (the other overlay is GONE anyway).
+        val parent = active.parent as? ViewGroup ?: return
         for (i in 0 until parent.childCount) {
             val v = parent.getChildAt(i)
-            if (v === kapilOverlay) continue
+            if (v === active) continue
             if (v.id == R.id.holo_warp || v.id == R.id.holo_flash) continue
             if (v.id == R.id.holo_stars) { stars.pause(); continue }
             v.animate().alpha(alpha).setDuration(220).start()
@@ -175,7 +218,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         if (alpha == 1f) {
             for (i in 0 until parent.childCount) {
                 val v = parent.getChildAt(i)
-                if (v !== kapilOverlay && v.id != R.id.holo_warp && v.id != R.id.holo_flash && v.id != R.id.holo_stars) v.alpha = 1f
+                if (v !== active && v !== kapilOverlay && v !== aboutOverlay && v.id != R.id.holo_warp && v.id != R.id.holo_flash && v.id != R.id.holo_stars) v.alpha = 1f
             }
             stars.poke()
         }
