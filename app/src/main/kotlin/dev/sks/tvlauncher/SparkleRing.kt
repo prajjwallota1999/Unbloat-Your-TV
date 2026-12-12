@@ -25,9 +25,18 @@ import kotlin.math.sin
  * never freeze while the home screen is on screen).
  *
  * Phase is synced to the picker's 2800ms lap via uptimeMillis, so the two
- * screens' comets stay in step even after pauses.
+ * screens' comets stay in step even after pauses. The right-corner logo sets
+ * [reverseMotion] so the two header rings turn in opposite directions; the
+ * drawing is mirrored to match, keeping the tail behind the head.
  */
 class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
+
+    /** True turns the comet counter-clockwise (right-corner logo). Default clockwise. */
+    var reverseMotion: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     private val stroke = 1.3f * resources.displayMetrics.density
 
@@ -48,6 +57,11 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
     init {
         setLayerType(LAYER_TYPE_HARDWARE, null)
         // Rotation pivot defaults to the view centre, which is the logo centre.
+        attrs?.let {
+            val a = context.obtainStyledAttributes(it, R.styleable.SparkleRing)
+            reverseMotion = a.getBoolean(R.styleable.SparkleRing_reverseMotion, false)
+            a.recycle()
+        }
     }
 
     /** Rim the comet rides: the logo is inset 7dp inside this view's bounds. */
@@ -62,7 +76,8 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         val cy = height / 2f
 
         // Static comet with its head at the top (0 degrees); the view's rotation
-        // carries it around. Tail trails counter-clockwise behind the head.
+        // carries it around. Tail trails behind the head: counter-clockwise
+        // normally, mirrored clockwise when reverseMotion turns it the other way.
         shader?.let {
             tail.shader = it
             tail.alpha = 255
@@ -77,10 +92,13 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         plot(c, cx, cy, r, stroke * 1.35f)
     }
 
-    /** Head dot at the top of the rim. */
+    /** Head dot at the top of the rim (mirrored to the top when reversed is still the top; direction comes from rotation). */
     private fun plot(c: Canvas, cx: Float, cy: Float, r: Float, radius: Float) {
         c.drawCircle(cx, cy - r, radius, dot)
     }
+
+    /** Mirror helper for the reversed drawing: flips x around the centre. */
+    private fun mirrorX(x: Float, cx: Float): Float = 2f * cx - x
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -95,9 +113,12 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
         )
         // SweepGradient has no rotation in its constructor; apply it lazily in onDraw
         // is not possible on a cached layer, so bake the offset into the matrix once.
-        shader?.setLocalMatrix(android.graphics.Matrix().apply {
-            setRotate(-90f, w / 2f, h / 2f)
-        })
+        // Reversed rings mirror the gradient so the tail trails clockwise.
+        val rot = if (reverseMotion) 90f else -90f
+        val m = android.graphics.Matrix()
+        if (reverseMotion) m.postScale(-1f, 1f, w / 2f, h / 2f)
+        m.postRotate(rot, w / 2f, h / 2f)
+        shader?.setLocalMatrix(m)
     }
 
     override fun onAttachedToWindow() {
@@ -123,14 +144,21 @@ class SparkleRing(context: Context, attrs: AttributeSet?) : View(context, attrs)
 
     private fun start() {
         if (animator != null || !isAttachedToWindow || visibility != VISIBLE) return
-        val a = ObjectAnimator.ofFloat(this, ROTATION, 0f, 360f).apply {
+        val (from, to) = if (reverseMotion) 360f to 0f else 0f to 360f
+        val a = ObjectAnimator.ofFloat(this, ROTATION, from, to).apply {
             duration = CYCLE_MS
             repeatCount = ObjectAnimator.INFINITE
             repeatMode = ObjectAnimator.RESTART
             interpolator = LinearInterpolator()
         }
-        // Join the picker's lap where the wall clock says it is.
-        a.currentPlayTime = SystemClock.uptimeMillis() % CYCLE_MS
+        // Join the picker's lap where the wall clock says it is. For a reversed
+        // ring start at the mirrored phase so both heads begin at the top and
+        // then travel in opposite directions (ends are equivalent mod 360).
+        a.currentPlayTime = if (reverseMotion) {
+            (CYCLE_MS - (SystemClock.uptimeMillis() % CYCLE_MS)) % CYCLE_MS
+        } else {
+            SystemClock.uptimeMillis() % CYCLE_MS
+        }
         a.start()
         animator = a
     }
