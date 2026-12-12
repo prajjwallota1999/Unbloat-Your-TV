@@ -25,6 +25,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
 
     private val width = a.resources.displayMetrics.widthPixels.toFloat()
     private val stars: Starfield = root.findViewById(R.id.holo_stars)
+    private val brand: BrandMark = root.findViewById(R.id.holo_brand)
     private val tint = Glow(root.findViewById(R.id.holo_tint), 0.5f, 0.42f, width * 0.55f, 0x59)
     private val cardGlowView: ImageView = root.findViewById(R.id.holo_card_glow)
     private val cardGlow = Glow(cardGlowView, 0.5f, 0.5f, a.dp(200).toFloat(), 0x8C)
@@ -112,7 +113,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         arrange(false)
     }
 
-    override fun poke() = stars.poke()
+    override fun poke() { stars.poke(); brand.poke() }
 
     private fun move(delta: Int) {
         val next = (idx + delta).coerceIn(0, tiles.lastIndex)
