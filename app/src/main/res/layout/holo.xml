@@ -25,11 +25,13 @@
         android:layout_marginTop="30dp"
         android:layout_marginEnd="56dp">
 
+        <!-- SYS ONLINE rides the same line as the date, clear of the corner mark. -->
         <TextView
             android:id="@+id/holo_sys"
             style="@style/HoloMono"
             android:layout_gravity="start|center_vertical"
-            android:text="@string/sys_online" />
+            android:layout_marginStart="45dp"
+            android:text="SYS ONLINE" />
 
         <TextClock
             android:id="@+id/holo_time"
@@ -50,6 +52,20 @@
             android:format24Hour="EEEE d MMMM"
             android:textAllCaps="true" />
     </FrameLayout>
+
+    <!-- Brand mark replacing the LITE//HOME text, cropped to its blue ring and
+         sitting inside the corner bracket with padding on both sides. -->
+    <ImageView
+        android:id="@+id/holo_brand"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="start|top"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="28dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/kapil_logo" />
 
     <ImageView
         android:id="@+id/holo_floor"
