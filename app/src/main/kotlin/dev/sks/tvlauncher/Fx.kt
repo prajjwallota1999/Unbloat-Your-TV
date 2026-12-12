@@ -145,13 +145,3 @@ class CutCorner(private val fill: Int, private val stroke: Int, private val cut:
     @Deprecated("Deprecated in Drawable") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
-/** Tiled bitmaps drawn once. */
-object Textures {
-    fun scanlines(ctx: Context) = tile(ctx, Bitmap.createBitmap(1, 5, Bitmap.Config.ARGB_8888).apply {
-        setPixel(0, 0, 0x0EFFFFFF); setPixel(0, 1, 0x0EFFFFFF)
-    })
-
-    private fun tile(ctx: Context, b: Bitmap) = BitmapDrawable(ctx.resources, b).apply {
-        setTileModeXY(Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-    }
-}

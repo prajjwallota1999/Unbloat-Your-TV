@@ -2,11 +2,13 @@ package dev.sks.tvlauncher
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.animation.AccelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -158,7 +160,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         val shine = Shine()
         val inner = FrameLayout(a).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(withAlpha(c, 0x55), 0xE6060A16.toInt())).apply {
-                cornerRadius = a.dp(10).toFloat()
+                cornerRadius = a.dp(18).toFloat()
                 setStroke(a.dp(1.5f), withAlpha(c, 0xC8))
             }
             clipToOutline = true
@@ -169,8 +171,18 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
                 scaleType = if (t.crop) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
                 if (!t.crop) a.dp(30).let { setPadding(it, it, it, it) }
                 if (t.id == HomeActivity.ADD) imageTintList = ColorStateList.valueOf(CYAN)
+                // The icon sits inset inside the rounded tile, so on its own it is a
+                // sharp-cornered rectangle whose corners poke through the tile's
+                // curve. Give the artwork its own rounded outline so it fits the
+                // tile instead of cutting across the corner.
+                val iconRadius = a.dp(15).toFloat()
+                outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, view.width, view.height, iconRadius)
+                    }
+                }
+                clipToOutline = true
             }, FrameLayout.LayoutParams(-1, -1))
-            addView(View(a).apply { background = Textures.scanlines(a) }, FrameLayout.LayoutParams(-1, -1))
         }
         val tag = TextView(a).apply {
             text = "%02d // %s".format(i + 1, t.port ?: if (t.id == HomeActivity.ADD) "NEW" else "APP")
