@@ -48,13 +48,57 @@
             android:textColor="@color/text"
             android:textSize="27sp" />
 
-        <TextClock
-            android:id="@+id/holo_date"
-            style="@style/HoloMono"
-            android:layout_gravity="end|center_vertical"
-            android:format12Hour="EEEE d MMMM"
-            android:format24Hour="EEEE d MMMM"
-            android:textAllCaps="true" />
+        <!-- (date now lives in the right corner block below) -->
+    </FrameLayout>
+
+    <!-- Right corner mirrors the left logo block: the big date split in two
+         lines (day over d Month), centred, then a duplicate logo+sparkle ring
+         inside the top-right bracket. All three share the logo's centre line. -->
+    <TextClock
+        android:id="@+id/holo_date_corner_day"
+        style="@style/HoloMono"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="44dp"
+        android:layout_marginEnd="98dp"
+        android:format12Hour="EEEE"
+        android:format24Hour="EEEE"
+        android:gravity="center_horizontal"
+        android:textAllCaps="true" />
+
+    <TextClock
+        android:id="@+id/holo_date_corner_date"
+        style="@style/HoloMono"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="63dp"
+        android:layout_marginEnd="98dp"
+        android:format12Hour="d MMMM"
+        android:format24Hour="d MMMM"
+        android:gravity="center_horizontal"
+        android:textAllCaps="true" />
+
+    <FrameLayout
+        android:layout_width="74dp"
+        android:layout_height="74dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="21dp"
+        android:layout_marginEnd="21dp">
+
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/kapil_logo" />
+
+        <dev.sks.tvlauncher.SparkleRing
+            android:importantForAccessibility="no"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </FrameLayout>
 
     <!-- Brand mark replacing the LITE//HOME text, cropped to its blue ring and

@@ -43,7 +43,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private var launching = false
 
     init {
-        listOf(R.id.holo_sys, R.id.holo_date, R.id.holo_hint).forEach { root.findViewById<TextView>(it).typeface = mono }
+        listOf(R.id.holo_sys, R.id.holo_date_corner_day, R.id.holo_date_corner_date, R.id.holo_hint).forEach { root.findViewById<TextView>(it).typeface = mono }
         root.findViewById<TextView>(R.id.holo_time).apply {
             typeface = Fonts.orbitron(a, 500)
             setShadowLayer(a.dp(12).toFloat(), 0f, 0f, 0x9978DCFF.toInt())
