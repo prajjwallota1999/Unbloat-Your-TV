@@ -56,6 +56,12 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         }
         title.typeface = Fonts.orbitron(a, 800)
         warp.typeface = Fonts.orbitron(a, 600)
+        // ABOUT credits: Orbitron like the clock/title, in the launcher's
+        // cyan-blue with a soft blue shadow so it reads as part of the HUD
+        // even on the white disc.
+        aboutCredits.typeface = Fonts.orbitron(a, 600)
+        aboutCredits.setTextColor(PS_BLUE)
+        aboutCredits.setShadowLayer(a.dp(8).toFloat(), 0f, 0f, 0x4D78DCFF)
 
         ring.setOnClickListener { tiles.getOrNull(idx)?.let(::launch) }
         val hold = holdOk { if (idx < a.favs.size) a.favouriteMenu(cards[idx].view, idx, ring) }
