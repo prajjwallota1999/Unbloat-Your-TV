@@ -432,11 +432,17 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     }
 
     private fun highlightedCredits(): CharSequence {
-        val full = "FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\nCREATIVITY\n\nDEVELOPED FROM MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE AI\nAGENTS....\n\nHELPER - CHAT GPT\n\nTHANKS"
+        // Rewritten about credits — full text from start to end, rebuilt clean
+        // so it shows correctly in the circular ABOUT disc.
+        // "MY CHIPPLI" and "MY (PRAJJWAL LOTA)" are highlighted in badge cyan,
+        // exactly like before; the rest stays badge navy.
+        val full = "FOR YOU EDDY (MY CHIPPLI)\n\nINSPIRED BY BUILD FROM\nSACHIN SHUKLA\n\nTOTAL REVAMPED WITH\nNEW FEATURES WITH MY\n(PRAJJWAL LOTA) CREATIVITY\n\nDEVELOPED FROM MOBILE\nTERMINAL TERMUX USING\nFREEBUFF AND MULTIPLE AI\nAGENTS....\n\nHELPER - CHAT GPT\n\nTHANKS"
         val sb = SpannableStringBuilder(full)
-        val start = full.indexOf("MY CHIPPLI")
-        if (start >= 0) {
-            sb.setSpan(ForegroundColorSpan(BADGE_CYAN), start, start + "MY CHIPPLI".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        listOf("MY CHIPPLI", "(PRAJJWAL LOTA)").forEach { phrase ->
+            val start = full.indexOf(phrase)
+            if (start >= 0) {
+                sb.setSpan(ForegroundColorSpan(BADGE_CYAN), start, start + phrase.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
         return sb
     }
