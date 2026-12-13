@@ -8,7 +8,9 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
+import android.media.MediaPlayer
 import android.view.Gravity
+import android.view.WindowManager
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -51,6 +53,7 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private var idx = 0
     private var launching = false
     private var creditsAnimator: android.animation.ValueAnimator? = null
+    private var aboutVoice: MediaPlayer? = null
 
     init {
         listOf(R.id.holo_sys, R.id.holo_date_corner_day, R.id.holo_date_corner_date, R.id.holo_hint).forEach { root.findViewById<TextView>(it).typeface = mono }
@@ -144,6 +147,8 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     }
 
     override fun focusHome() {
+        stopAboutVoice()
+        a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         kapilOverlay.visibility = View.GONE
         aboutOverlay.visibility = View.GONE
         idx = 0
@@ -176,6 +181,8 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private fun showKapil() {
         if (kapilOverlay.visibility == View.VISIBLE) return
         aboutOverlay.visibility = View.GONE
+        stopAboutVoice()
+        a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         kapilOverlay.visibility = View.VISIBLE
         kapilOverlay.alpha = 0f
         kapilOverlay.animate().alpha(1f).setDuration(180).start()
@@ -198,12 +205,38 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private fun showAbout() {
         if (aboutOverlay.visibility == View.VISIBLE) return
         kapilOverlay.visibility = View.GONE
+        // Keep the screen (and dream timer) awake while ABOUT is open so the
+        // screensaver does not interrupt the looping credits/voiceover.
+        // Cleared on every About close path below. No settings are changed.
+        a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         aboutOverlay.visibility = View.VISIBLE
         aboutOverlay.alpha = 0f
         aboutOverlay.animate().alpha(1f).setDuration(180).start()
         aboutOverlay.requestFocus()
         themeRootDim(0.35f, aboutOverlay)
         rollCredits()
+        startAboutVoice()
+    }
+
+    // Natural male voiceover of the full credits (baked neural clip, res/raw).
+    // Loops while ABOUT is open; stopped instantly on close/prog switch.
+    private fun startAboutVoice() {
+        stopAboutVoice()
+        try {
+            aboutVoice = MediaPlayer.create(a, R.raw.about_voice).apply {
+                isLooping = false
+                setVolume(1f, 1f)
+                start()
+            }
+        } catch (e: Exception) {
+            aboutVoice = null
+        }
+    }
+
+    private fun stopAboutVoice() {
+        try { aboutVoice?.stop() } catch (e: Exception) {}
+        try { aboutVoice?.release() } catch (e: Exception) {}
+        aboutVoice = null
     }
 
     // End-credits roll inside the fixed disc clip: lines start just inside
@@ -231,7 +264,9 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private fun closeAbout() {
         if (aboutOverlay.visibility != View.VISIBLE) return
         aboutOverlay.visibility = View.GONE
+        a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         creditsAnimator?.cancel()
+        stopAboutVoice()
         aboutCredits.scrollOffset = 0f
         aboutBox.requestFocus()
         arrange(false)
