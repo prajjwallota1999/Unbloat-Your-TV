@@ -149,8 +149,15 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     override fun focusHome() {
         stopAboutVoice()
         a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        creditsAnimator?.cancel()
+        aboutCredits.scrollOffset = 0f
         kapilOverlay.visibility = View.GONE
         aboutOverlay.visibility = View.GONE
+        // HOME pressed while an overlay is open lands here (onNewIntent),
+        // not in closeKapil()/closeAbout(): restore the 0.35 dim those
+        // overlays applied, exactly as the BACK-close paths do, so home
+        // comes back at full brightness instead of staying dimmed.
+        themeRootDim(1f, kapilOverlay)
         idx = 0
         ring.requestFocus()
         arrange(true)
